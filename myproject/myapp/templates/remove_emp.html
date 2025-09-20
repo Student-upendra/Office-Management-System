@@ -1,39 +1,95 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <title>Views All Employee</title>
+    <title>Remove Employee</title>
   </head>
-  <body>
-  <h1>Remove An Employee</h1>
-  <div class="dropdown">
-  <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Choose Employee An Remove
-  </button>
-  <ul class="dropdown-menu">
-    {% for emp in emps %}
-    <li><a class="dropdown-item" href="/remove_emp/{{emp.id}}">{{emp.first_name}}{{emp.last_name}}</a></li>
-    {% endfor %}
+  <body class="bg-light">
 
-  </ul>
-</div>
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
 
+          <!-- Card -->
+          <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-header bg-danger text-white text-center">
+              <h3 class="mb-0">❌ Remove An Employee</h3>
+            </div>
+            <div class="card-body p-4">
 
-    <!-- Optional JavaScript; choose one of the two! -->
+              <p class="text-muted mb-4">Select an employee from the list below to remove them from the system.</p>
 
-    <!-- Option 1: Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+              <div class="dropdown w-100">
+                <button class="btn btn-outline-danger dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Choose Employee to Remove
+                </button>
+                <ul class="dropdown-menu w-100">
+                  {% for emp in emps %}
+                    <li>
+                      <!-- Instead of direct delete link, trigger modal -->
+                      <a class="dropdown-item d-flex justify-content-between align-items-center"
+                         href="#"
+                         data-bs-toggle="modal"
+                         data-bs-target="#confirmDeleteModal"
+                         data-empid="{{ emp.id }}"
+                         data-empname="{{ emp.first_name }} {{ emp.last_name }}">
+                        <span>{{ emp.first_name }} {{ emp.last_name }}</span>
+                        <span class="badge bg-secondary">{{ emp.role.name }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
 
-    <!-- Option 2: Separate Popper and Bootstrap JS -->
-    <!--
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-    -->
+            </div>
+          </div>
+          <!-- End Card -->
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Confirm Delete</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0">Are you sure you want to remove <strong id="empName"></strong> from the system?</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Yes, Remove</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Pass data to modal dynamically
+      var confirmDeleteModal = document.getElementById('confirmDeleteModal');
+      confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var empId = button.getAttribute('data-empid');
+        var empName = button.getAttribute('data-empname');
+
+        var empNameSpan = confirmDeleteModal.querySelector('#empName');
+        var confirmBtn = confirmDeleteModal.querySelector('#confirmDeleteBtn');
+
+        empNameSpan.textContent = empName;
+        confirmBtn.href = "/remove_emp/" + empId;
+      });
+    </script>
   </body>
 </html>
